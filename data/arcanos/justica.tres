@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ArcanaData" format=3 uid="uid://gnpvsp61ieji"]
+
+[ext_resource type="Script" uid="uid://bulji641lde0" path="res://scripts/dados/arcana_data.gd" id="1_afpwa"]
+[ext_resource type="Texture2D" uid="uid://0x52tc8hix8s" path="res://assets/arcanos/A Justiça - Taro Odisseia.jpg" id="1_gn6kr"]
+
+[resource]
+script = ExtResource("1_afpwa")
+id = "justica"
+nome = "A Justiça"
+descricao = "Placeholder: Lucas"
+arte = ExtResource("1_gn6kr")
+metadata/_custom_type_script = "uid://bulji641lde0"

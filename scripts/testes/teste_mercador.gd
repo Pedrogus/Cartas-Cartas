@@ -23,7 +23,7 @@ static func rodar() -> void:
 	_conferir("carta comum custa 3 PO", espada.preco == 3)
 	_conferir("poção custa 5 PO", pocao.preco == 5)
 	var arcanos := GameManager.pool_de_arcanos()
-	_conferir("3 Arcanos placeholder carregados", arcanos.size() == 3)
+	_conferir("3 Arcanos placeholder carregados", arcanos.size() >= 7)
 	var preco_ok := true
 	for a in arcanos:
 		if a.preco < 7 or a.preco > 10 or a.arte == null:

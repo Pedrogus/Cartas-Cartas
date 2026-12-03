@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ArcanaData" format=3 uid="uid://dywni86pycbf3"]
+
+[ext_resource type="Texture2D" uid="uid://bqfk2w82dordq" path="res://assets/arcanos/A Estrela - Taro Odisseia.jpg" id="1_j0584"]
+[ext_resource type="Script" uid="uid://bulji641lde0" path="res://scripts/dados/arcana_data.gd" id="1_mfdg8"]
+
+[resource]
+script = ExtResource("1_mfdg8")
+id = "estrela"
+nome = "A Estrela"
+descricao = "Placeholder: +2 CA"
+arte = ExtResource("1_j0584")
+efeito = 2
+metadata/_custom_type_script = "uid://bulji641lde0"

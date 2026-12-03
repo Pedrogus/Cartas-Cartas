@@ -46,6 +46,7 @@ var _pool_arcanos: Array[ArcanaData] = []
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	EventBus.game_over.connect(_on_game_over)
+	TesteMercador.rodar()
 	print("GameManager pronto")
 	
 func nova_run(classe_escolhida: Enums.Classe) -> void:
@@ -120,10 +121,11 @@ func montar_deck_inicial() -> void:
 
 ## Carta nova (level up ou mercador): nasce no tier do nível atual.
 ## Retorna false se o deck já está cheio (use substituir_carta).
-func adicionar_carta(carta: CardData) -> bool:
+func adicionar_carta(carta: CardData, tier: int = -1) -> bool:
 	if deck_da_run.size() >= DECK_MAX:
 		return false
-	deck_da_run.append(CartaNoDeck.new(carta, CartaNoDeck.tier_do_nivel(nivel)))
+	var t  := tier if tier >= 0 else CartaNoDeck.tier_do_nivel(nivel)
+	deck_da_run.append(CartaNoDeck.new(carta, t))
 	return true
 
 
