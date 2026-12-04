@@ -111,7 +111,9 @@ func _on_game_over(motivo: String) -> void:
 func dados_da_classe() -> ClassData:
 	return CLASSES[classe]
 
-
+func reabastecer_dados_vida() -> void:
+	dados_vida_restantes = DADOS_VIDA_POR_CICLO
+	
 ## Deck inicial da classe: todas as cartas no tier 0.
 func montar_deck_inicial() -> void:
 	deck_da_run.clear()

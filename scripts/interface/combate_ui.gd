@@ -228,19 +228,24 @@ func _ao_finalizar(venceu: bool, motivo: String) -> void:
 	if venceu:
 		var texto := "+%d PO (total: %d)\nHP: %d/%d" % [_cm.ouro_ganho, GameManager.ouro,
 			_cm.jogador.hp_atual, _cm.jogador.hp_max]
-		# Mercador comum depois das fases 1 e 2 (o do Chefe, após a fase 3, é a próxima etapa).
+		# Mercador comum depois das fases 1 e 2; Mercador do Chefe depois da fase 3.
 		if GameManager.fase_atual < GameManager.FASES_POR_CICLO:
-			_mostrar_overlay("Vitória!", texto, [{"texto": "Ir ao mercador", "acao": _abrir_mercador}])
+			_mostrar_overlay("Vitória!", texto, [{"texto": "Ir ao mercador",
+				"acao": _abrir_mercador.bind(MerchantManager.TipoMercador.COMUM)}])
 		else:
-			_mostrar_overlay("Vitória!", texto, [{"texto": "Próxima fase", "acao": _proxima_fase}])
+			_mostrar_overlay("Vitória!", texto, [{"texto": "Ir ao Mercador do Chefe",
+				"acao": _abrir_mercador.bind(MerchantManager.TipoMercador.CHEFE)}])
 	else:
 		var causa := "Seu HP chegou a 0." if motivo == "hp_zero" else "Acabaram as cartas (mão e pilha)."
 		_mostrar_overlay("Game Over", causa, [{"texto": "Nova run", "acao": _mostrar_selecao_classe}])
 
 
-func _abrir_mercador() -> void:
+func _abrir_mercador(tipo: MerchantManager.TipoMercador) -> void:
 	_overlay.hide()
+	if tipo == MerchantManager.TipoMercador.CHEFE:
+		GameManager.reabastecer_dados_vida()
 	var mercador := MercadorUI.new()
+	mercador.tipo = tipo   # ANTES do add_child: o _ready() da tela usa o tipo
 	mercador.custom_minimum_size = size
 	mercador.size = size
 	add_child(mercador)
