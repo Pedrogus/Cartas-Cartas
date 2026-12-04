@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ArcanaData" format=3 uid="uid://8gq878a8i8wu"]
+
+[ext_resource type="Texture2D" uid="uid://jc0pd5hicc5f" path="res://assets/arcanos/O Louco - Taro Odisseia.jpg" id="1_352r3"]
+[ext_resource type="Script" uid="uid://bulji641lde0" path="res://scripts/dados/arcana_data.gd" id="1_jtja8"]
+
+[resource]
+script = ExtResource("1_jtja8")
+id = "louca"
+nome = "A Louca"
+descricao = "Placeholder: A MELHOR CARTA DEPOIS DE BASIL O DEUS SECRETO"
+arte = ExtResource("1_352r3")
+metadata/_custom_type_script = "uid://bulji641lde0"

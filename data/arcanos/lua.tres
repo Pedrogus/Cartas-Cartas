@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ArcanaData" format=3 uid="uid://b8xdgg7kumrmv"]
+
+[ext_resource type="Texture2D" uid="uid://imjg3xho3o41" path="res://assets/arcanos/A Lua - Taro Odisseia.jpg" id="1_ka00e"]
+[ext_resource type="Script" uid="uid://bulji641lde0" path="res://scripts/dados/arcana_data.gd" id="1_okmvt"]
+
+[resource]
+script = ExtResource("1_okmvt")
+id = "lua"
+nome = "A Lua"
+descricao = "Placeholder: Bonus de Ataque"
+arte = ExtResource("1_ka00e")
+efeito = 1
+tipo_dano_extra = 7
+metadata/_custom_type_script = "uid://bulji641lde0"

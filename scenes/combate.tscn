@@ -1,8 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://c0qnbi65yfhi8"]
 
-[ext_resource type="Script" path="res://scripts/interface/combate_ui.gd" id="1_ui"]
+[ext_resource type="Script" uid="uid://coayuvtia37kh" path="res://scripts/interface/combate_ui.gd" id="1_ui"]
 
-[node name="Combate" type="Control"]
+[node name="Combate" type="Control" unique_id=600933886]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ArcanaData" format=3 uid="uid://bj07qe6ewy2eh"]
+
+[ext_resource type="Texture2D" uid="uid://b7dji44ttjmnn" path="res://assets/arcanos/A Torre - Taro Odisseia.jpg" id="1_4lf1o"]
+[ext_resource type="Script" uid="uid://bulji641lde0" path="res://scripts/dados/arcana_data.gd" id="1_nitj8"]
+
+[resource]
+script = ExtResource("1_nitj8")
+id = "torre"
+nome = "A Torre"
+descricao = "Placeholder: A torre"
+arte = ExtResource("1_4lf1o")
+valor = 2
+faces_dado = 8
+metadata/_custom_type_script = "uid://bulji641lde0"

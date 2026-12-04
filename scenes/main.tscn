@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://cvj10k60qihm8"]
 
-[ext_resource type="PackedScene" path="res://scenes/combate.tscn" id="1_combate"]
+[ext_resource type="PackedScene" uid="uid://c0qnbi65yfhi8" path="res://scenes/combate.tscn" id="1_combate"]
 
 [node name="Main" type="Node2D" unique_id=565477525]
 

@@ -6,10 +6,19 @@ extends RefCounted
 ## Mercador comum (GDD v3): 3 ofertas, com 10% de chance de UMA delas ser um Arcano.
 ## O Mercador do Chefe (6 ofertas, 2 Arcanos sempre) entra na próxima etapa.
 
+enum TipoMercador { COMUM, CHEFE }
+
 const OFERTAS_COMUM := 3
+const OFERTAS_CHEFE := 6
+const ARCANOS_GARANTIDOS_CHEFE := 2
 const CHANCE_ARCANO_COMUM := 0.10
+const CHANCE_ARCANO_CHEFE := 0.20
+const BONUS_TIER_CHEFE := 1
+const TIER_MAX := 9
 ## Refresh: 1 PO no primeiro, +1 PO a cada refresh na mesma visita (1, 2, 3...). Sem limite.
 const CUSTO_REFRESH_BASE := 1
+
+var tipo: TipoMercador = TipoMercador.COMUM
 
 
 ## Uma oferta da vitrine: carta OU Arcano.
@@ -19,6 +28,8 @@ class Oferta:
 	var arcano: ArcanaData = null
 	var preco: int = 0
 	var vendida: bool = false
+	var slot_arcano: bool = false 
+	var tier: int = 0
 
 	func nome() -> String:
 		return carta.nome if carta != null else arcano.nome
@@ -35,18 +46,41 @@ var _pool_cartas: Array[CardData] = []
 var _pool_arcanos: Array[ArcanaData] = []
 
 
-func gerar_oferta_comum(pool_cartas: Array[CardData] = [], pool_arcanos: Array[ArcanaData] = []) -> void:
+func gerar_oferta(p_tipo: TipoMercador, pool_cartas: Array[CardData] = [], pool_arcanos: Array[ArcanaData] = []) -> void:
+	tipo = p_tipo
 	_pool_cartas = pool_cartas if not pool_cartas.is_empty() else GameManager.pool_de_cartas()
 	_pool_arcanos = pool_arcanos if not pool_arcanos.is_empty() else GameManager.pool_de_arcanos()
 	ofertas.clear()
-	var slot_arcano := -1
-	if DiceRoller.chance(CHANCE_ARCANO_COMUM):
-		slot_arcano = DiceRoller.indice(OFERTAS_COMUM)
-	for i in OFERTAS_COMUM:
-		var o := _sortear_oferta(i == slot_arcano)
-		if o != null:
-			ofertas.append(o)
+	var qtd := _qtd_ofertas()
+	var garantidos := _arcanos_garantidos()
+	var slot_extra := -1
+	if DiceRoller.chance(_chance_arcano()):
+		slot_extra = garantidos + DiceRoller.indice(qtd - garantidos)
+	for i in qtd: 
+		var reservado := i < garantidos
+		var o := _sortear_oferta(reservado or i == slot_extra) 
+		if o == null:
+			continue
+		o.slot_arcano = reservado
+		ofertas.append(o)
 
+func gerar_oferta_comum(pool_cartas: Array[CardData] = [], pool_arcanos: Array[ArcanaData] = []) -> void:
+	gerar_oferta(TipoMercador.COMUM, pool_cartas, pool_arcanos)
+
+func _qtd_ofertas() -> int:
+		return OFERTAS_CHEFE if tipo == TipoMercador.CHEFE else OFERTAS_COMUM
+		
+func _arcanos_garantidos() -> int:
+		return ARCANOS_GARANTIDOS_CHEFE if tipo == TipoMercador.CHEFE else 0
+		
+func _chance_arcano() -> float:
+		return CHANCE_ARCANO_CHEFE if tipo == TipoMercador.CHEFE else CHANCE_ARCANO_COMUM
+	
+func _tier_oferta() -> int:
+	var t := CartaNoDeck.tier_do_nivel(GameManager.nivel)
+	if tipo == TipoMercador.CHEFE:
+		t += BONUS_TIER_CHEFE
+	return mini(t, TIER_MAX)
 
 ## Sorteia 1 oferta. Se pedir Arcano e não houver nenhum livre, cai para carta.
 func _sortear_oferta(quer_arcano: bool) -> Oferta:
@@ -58,6 +92,7 @@ func _sortear_oferta(quer_arcano: bool) -> Oferta:
 		if o.carta == null:
 			return null   # pool vazio
 	o.preco = preco_final(o.arcano.preco if o.eh_arcano() else o.carta.preco)
+	o.tier = _tier_oferta()
 	return o
 
 
@@ -122,7 +157,7 @@ func comprar(indice: int) -> String:
 	if o.eh_arcano():
 		GameManager.adicionar_arcano(o.arcano)
 	else:
-		GameManager.adicionar_carta(o.carta)
+		GameManager.adicionar_carta(o.carta, o.tier)
 	o.vendida = true
 	return ""
 
@@ -159,11 +194,17 @@ func refrescar() -> String:
 	GameManager.gastar_ouro(custo_refresh())
 	refreshes_feitos += 1
 	var livres := _indices_livres()
-	var slot_arcano := -1
-	if DiceRoller.chance(CHANCE_ARCANO_COMUM):
-		slot_arcano = livres[DiceRoller.indice(livres.size())]
+	var livres_de_carta: Array[int] = []
 	for i in livres:
-		var nova := _sortear_oferta(i == slot_arcano)
+		if not ofertas[i].slot_arcano:
+			livres_de_carta.append(i)
+	var slot_extra := -1
+	if not livres_de_carta.is_empty() and DiceRoller.chance(_chance_arcano()):
+		slot_extra = livres_de_carta[DiceRoller.indice(livres_de_carta.size())]
+	for i in livres:
+		var reservado := ofertas[i].slot_arcano
+		var nova := _sortear_oferta(reservado or i == slot_extra)
 		if nova != null:
+			nova.slot_arcano = reservado
 			ofertas[i] = nova
 	return ""

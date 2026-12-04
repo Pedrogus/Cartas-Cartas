@@ -98,7 +98,6 @@ func avancar_fase() -> void:
 			run_ativa = false
 			print("Run vencida!")   # um sinal run_vencida entra no EventBus quando houver a tela final
 			return
-		dados_vida_restantes = DADOS_VIDA_POR_CICLO   # TODO: mover para o Mercador do Chefe
 		subir_nivel()
 
 func _on_game_over(motivo: String) -> void:
@@ -110,7 +109,9 @@ func _on_game_over(motivo: String) -> void:
 func dados_da_classe() -> ClassData:
 	return CLASSES[classe]
 
-
+func reabastecer_dados_vida() -> void:
+	dados_vida_restantes = DADOS_VIDA_POR_CICLO
+	
 ## Deck inicial da classe: todas as cartas no tier 0.
 func montar_deck_inicial() -> void:
 	deck_da_run.clear()
@@ -120,10 +121,11 @@ func montar_deck_inicial() -> void:
 
 ## Carta nova (level up ou mercador): nasce no tier do nível atual.
 ## Retorna false se o deck já está cheio (use substituir_carta).
-func adicionar_carta(carta: CardData) -> bool:
+func adicionar_carta(carta: CardData, tier: int = -1) -> bool:
 	if deck_da_run.size() >= DECK_MAX:
 		return false
-	deck_da_run.append(CartaNoDeck.new(carta, CartaNoDeck.tier_do_nivel(nivel)))
+	var t  := tier if tier >= 0 else CartaNoDeck.tier_do_nivel(nivel)
+	deck_da_run.append(CartaNoDeck.new(carta, t))
 	return true
 
 

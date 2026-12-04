@@ -1,31 +1,44 @@
 class_name MercadorUI
 extends Control
-## Tela MÍNIMA do mercador comum (protótipo). Monta os nós por código, como a combate_ui.
+## Tela MÍNIMA do mercador (protótipo): comum (3 ofertas) ou do Chefe (6 ofertas em grade).
+## Monta os nós por código, como a combate_ui.
 ## Sem regra de jogo aqui: compra pelo MerchantManager e descansa pelo RestService.
-## Quem cria esta tela escuta 'mercador_fechado' para seguir para a próxima fase.
+## Quem cria esta tela define 'tipo' ANTES do add_child e escuta 'mercador_fechado'.
 
 signal mercador_fechado
 
 const COR_FUNDO := Color(0.1, 0.08, 0.06)
 const COR_CARTA := Color(1.0, 0.95, 0.85)
 const COR_ARCANO := Color(0.85, 0.8, 1.0)
+const COLUNAS_OFERTAS := 3
+const LARGURA_OFERTA := 240
+## Altura da arte do Arcano: no Chefe são 2 linhas de ofertas, então a arte encolhe.
+const ALTURA_ARTE_COMUM := 220
+const ALTURA_ARTE_CHEFE := 90
+
+## Tipo do mercador. Preencha antes do add_child: o _ready() monta a vitrine com ele.
+var tipo: MerchantManager.TipoMercador = MerchantManager.TipoMercador.COMUM
 
 var _mm: MerchantManager
 
 var _lbl_status: Label
 var _lbl_arcanos: Label
-var _caixa_ofertas: HBoxContainer
-var _btn_descanso: Button
+var _caixa_ofertas: GridContainer
 var _btn_refresh: Button
+var _btn_descanso: Button
 var _lbl_mensagem: Label
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_mm = MerchantManager.new()
-	_mm.gerar_oferta_comum()
+	_mm.gerar_oferta(tipo)
 	_construir()
 	_redesenhar()
+
+
+func _eh_chefe() -> bool:
+	return tipo == MerchantManager.TipoMercador.CHEFE
 
 
 # ---------------------------------------------------------------- construção
@@ -43,11 +56,11 @@ func _construir() -> void:
 	add_child(margem)
 
 	var raiz := VBoxContainer.new()
-	raiz.add_theme_constant_override("separation", 14)
+	raiz.add_theme_constant_override("separation", 10 if _eh_chefe() else 14)
 	margem.add_child(raiz)
 
 	var titulo := _novo_label(32)
-	titulo.text = "Mercador"
+	titulo.text = "Mercador do Chefe" if _eh_chefe() else "Mercador"
 	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	raiz.add_child(titulo)
 
@@ -59,10 +72,14 @@ func _construir() -> void:
 	_lbl_arcanos.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	raiz.add_child(_lbl_arcanos)
 
-	_caixa_ofertas = HBoxContainer.new()
-	_caixa_ofertas.alignment = BoxContainer.ALIGNMENT_CENTER
+	# Grade: 3 colunas. Comum = 1 linha, Chefe = 2 linhas.
+	# GridContainer não tem 'alignment': quem centraliza é o SIZE_SHRINK_CENTER.
+	_caixa_ofertas = GridContainer.new()
+	_caixa_ofertas.columns = COLUNAS_OFERTAS
+	_caixa_ofertas.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_caixa_ofertas.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_caixa_ofertas.add_theme_constant_override("separation", 20)
+	_caixa_ofertas.add_theme_constant_override("h_separation", 20)
+	_caixa_ofertas.add_theme_constant_override("v_separation", 12)
 	raiz.add_child(_caixa_ofertas)
 
 	_lbl_mensagem = _novo_label(16)
@@ -86,7 +103,7 @@ func _construir() -> void:
 	rodape.add_child(_btn_descanso)
 
 	var btn_seguir := Button.new()
-	btn_seguir.text = "Seguir para a fase %d" % (GameManager.fase_atual + 1)
+	btn_seguir.text = "Encerrar ciclo" if _eh_chefe() else "Seguir para a fase %d" % (GameManager.fase_atual + 1)
 	btn_seguir.custom_minimum_size = Vector2(300, 48)
 	btn_seguir.pressed.connect(func() -> void: mercador_fechado.emit())
 	rodape.add_child(btn_seguir)
@@ -132,14 +149,14 @@ func _redesenhar() -> void:
 
 func _painel_oferta(indice: int, o: MerchantManager.Oferta) -> PanelContainer:
 	var caixa := VBoxContainer.new()
-	caixa.custom_minimum_size = Vector2(240, 0)
-	caixa.add_theme_constant_override("separation", 8)
+	caixa.custom_minimum_size = Vector2(LARGURA_OFERTA, 0)
+	caixa.add_theme_constant_override("separation", 4 if _eh_chefe() else 8)
 
 	var tag := _novo_label(13)
-	tag.text = "ARCANO" if o.eh_arcano() else _rotulo_carta(o.carta)
+	tag.text = "ARCANO" if o.eh_arcano() else _rotulo_carta(o)
 	caixa.add_child(tag)
 
-	var nome := _novo_label(20)
+	var nome := _novo_label(18 if _eh_chefe() else 20)
 	nome.text = o.nome()
 	nome.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	caixa.add_child(nome)
@@ -149,10 +166,10 @@ func _painel_oferta(indice: int, o: MerchantManager.Oferta) -> PanelContainer:
 		arte.texture = o.arcano.arte
 		arte.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		arte.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		arte.custom_minimum_size = Vector2(0, 220)
+		arte.custom_minimum_size = Vector2(0, ALTURA_ARTE_CHEFE if _eh_chefe() else ALTURA_ARTE_COMUM)
 		caixa.add_child(arte)
 
-	var desc := _novo_label(15)
+	var desc := _novo_label(14 if _eh_chefe() else 15)
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	desc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	if o.eh_arcano():
@@ -163,7 +180,7 @@ func _painel_oferta(indice: int, o: MerchantManager.Oferta) -> PanelContainer:
 	caixa.add_child(desc)
 
 	var btn := Button.new()
-	btn.custom_minimum_size = Vector2(0, 44)
+	btn.custom_minimum_size = Vector2(0, 36 if _eh_chefe() else 44)
 	if o.vendida:
 		btn.text = "Comprada"
 		btn.disabled = true
@@ -188,10 +205,14 @@ func _painel_oferta(indice: int, o: MerchantManager.Oferta) -> PanelContainer:
 	return painel
 
 
-func _rotulo_carta(c: CardData) -> String:
-	if c.categoria == Enums.CategoriaCarta.ITEM:
-		return "POÇÃO"
-	return "CARTA • %s" % Enums.Classe.keys()[c.classe_origem]
+## Etiqueta da oferta de carta. Mostra o tier quando ele é maior que 0 (ex.: Chefe = +1).
+func _rotulo_carta(o: MerchantManager.Oferta) -> String:
+	var c := o.carta
+	var texto := "POÇÃO" if c.categoria == Enums.CategoriaCarta.ITEM \
+		else "CARTA • %s" % Enums.Classe.keys()[c.classe_origem]
+	if o.tier > 0:
+		texto += "  [T%d]" % o.tier
+	return texto
 
 
 # ---------------------------------------------------------------- entradas
