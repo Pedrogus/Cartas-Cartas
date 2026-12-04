@@ -46,7 +46,6 @@ var _pool_arcanos: Array[ArcanaData] = []
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	EventBus.game_over.connect(_on_game_over)
-	TesteMercador.rodar()
 	print("GameManager pronto")
 	
 func nova_run(classe_escolhida: Enums.Classe) -> void:
@@ -99,7 +98,6 @@ func avancar_fase() -> void:
 			run_ativa = false
 			print("Run vencida!")   # um sinal run_vencida entra no EventBus quando houver a tela final
 			return
-		dados_vida_restantes = DADOS_VIDA_POR_CICLO   # TODO: mover para o Mercador do Chefe
 		subir_nivel()
 
 func _on_game_over(motivo: String) -> void:
